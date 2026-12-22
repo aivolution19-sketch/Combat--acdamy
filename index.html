@@ -1,63 +1,337 @@
- <!doctype html>
+  hii
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#09090d"><title>Combat Academy</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Combat Academy</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
-:root{--bg:#09090d;--panel:#15151d;--panel2:#20202a;--line:#30303d;--muted:#a5a5b3;--red:#ff3547;--orange:#ff8a32;--green:#39d99a;--gold:#ffc857}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#42131e 0,transparent 38%),var(--bg);color:#f8f8fc;font:15px/1.5 system-ui,Arial,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}.hidden{display:none!important}
-header{position:sticky;top:0;z-index:5;background:#0c0c12eF;backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:12px max(16px,calc((100vw - 1120px)/2));display:flex;align-items:center;justify-content:space-between;gap:10px}.brand{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:1px}.logo{width:39px;height:39px;border-radius:12px;background:linear-gradient(135deg,var(--red),#941323);display:grid;place-items:center;box-shadow:0 0 24px #ff354755}.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:2px}.wrap{max-width:1120px;margin:auto;padding:22px 16px 50px}.btn{border:0;border-radius:10px;padding:11px 15px;color:white;font-weight:800;background:linear-gradient(135deg,var(--red),#bd1d36);box-shadow:0 7px 22px #ff35472b}.btn.alt{background:#282833;border:1px solid #414151;box-shadow:none}.btn.good{background:linear-gradient(135deg,#22b879,#167f63)}.btn.warn{background:#57351a}.btn:disabled{opacity:.5;cursor:not-allowed}.field{width:100%;background:#20202a;color:#fff;border:1px solid #3b3b49;border-radius:9px;padding:11px;outline:none}.field:focus{border-color:var(--red);box-shadow:0 0 0 3px #ff35471c}label{display:block;color:#c6c6d0;font-size:12px;margin:0 0 5px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.full{grid-column:1/-1}.card{background:linear-gradient(145deg,#191923,#121219);border:1px solid var(--line);border-radius:16px;padding:17px;margin-bottom:14px;box-shadow:0 12px 35px #0003}.hero{border-radius:20px;padding:24px;background:linear-gradient(120deg,#38131d,#17131e 65%,#291426);border:1px solid #71303b;position:relative;overflow:hidden}.hero:after{content:"🥊";position:absolute;right:18px;bottom:-22px;font-size:110px;opacity:.12;transform:rotate(-15deg)}.eyebrow{font-size:10px;letter-spacing:2px;color:#ff7580;font-weight:900}.hero h1{font-size:clamp(26px,6vw,42px);line-height:1.08;margin:8px 0}.muted{color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.stat{background:#20202a;border:1px solid #373744;border-radius:14px;padding:14px}.stat strong{display:block;font-size:26px}.stat span{font-size:11px;color:var(--muted)}.bar{height:10px;background:#343440;border-radius:20px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--red),var(--orange));border-radius:20px;transition:width .8s}.pill{display:inline-block;background:#35202a;color:#ff9aa4;border:1px solid #62303b;border-radius:30px;padding:5px 10px;font-size:11px;font-weight:800}.tabs{display:flex;gap:7px;overflow:auto;margin:16px 0}.tabs button{white-space:nowrap;border:1px solid #393946;background:#1b1b24;color:#ddd;border-radius:9px;padding:9px 12px}.tabs button.active{background:#401923;border-color:#a52c3d;color:#fff}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.list{display:grid;gap:9px}.item{padding:12px;background:#20202a;border:1px solid #373744;border-radius:11px}.item small{display:block;color:var(--muted)}.badge{display:inline-grid;place-items:center;width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#61222d,#2c1b28);font-size:23px;margin-right:8px}.notice{padding:12px;border-radius:10px;background:#292313;border:1px solid #59451f;color:#f2d89c;font-size:13px}.error{color:#ff929b;font-size:13px}.success{color:#71e7b2;font-size:13px}.timer{font-size:48px;font-weight:900;text-align:center;font-variant-numeric:tabular-nums;padding:12px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.section-title{margin:20px 0 10px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:580px}td,th{text-align:left;padding:10px;border-bottom:1px solid var(--line);font-size:13px}th{color:#b7b7c4}.modal{position:fixed;inset:0;background:#000c;z-index:10;display:grid;place-items:center;padding:15px}.modalbox{width:min(650px,100%);max-height:90vh;overflow:auto;background:#171720;border:1px solid #454553;border-radius:16px;padding:18px}.spinner{width:24px;height:24px;border:3px solid #555;border-top-color:var(--red);border-radius:50%;animation:spin .8s linear infinite;display:inline-block}@keyframes spin{to{transform:rotate(360deg)}}@keyframes pop{0%{opacity:0;transform:translateY(15px) scale(.98)}100%{opacity:1;transform:none}}.animate{animation:pop .5s ease both}.xp{color:var(--gold);font-weight:900}footer{text-align:center;color:#777;font-size:11px;padding:25px}
-@media(max-width:700px){.grid{grid-template-columns:1fr 1fr}.formgrid{grid-template-columns:1fr}.full{grid-column:auto}.hero{padding:20px}.timer{font-size:40px}}
+:root{--red:#ed263f;--bg:#090909;--panel:#151515}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#fff;font-family:Arial,sans-serif}
+header{text-align:center;padding:24px 12px;background:#111;border-bottom:2px solid var(--red)}
+header h1{margin:0;color:var(--red);letter-spacing:3px}
+header p{color:#aaa;font-size:12px}
+main{max-width:950px;margin:22px auto;padding:12px}
+.card{background:var(--panel);border:1px solid #303030;border-radius:15px;padding:18px;margin:14px 0;box-shadow:0 8px 25px #0008;animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+h2,h3{color:var(--red)}
+input,textarea,select{width:100%;padding:13px;margin:6px 0;background:#090909;color:white;border:1px solid #444;border-radius:8px}
+button{background:var(--red);color:white;border:0;border-radius:8px;padding:12px 15px;margin:4px;cursor:pointer;font-weight:bold}
+button.alt{background:#333}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:120px}
+nav{display:flex;gap:5px;flex-wrap:wrap}
+nav button{flex:1}
+.hidden{display:none!important}
+.small{color:#aaa;font-size:13px;line-height:1.5}
+.item,.stat{background:#202020;border-left:3px solid var(--red);padding:12px;border-radius:8px;margin:8px 0;overflow-wrap:anywhere}
+.timer{text-align:center;font-size:42px;font-weight:bold;margin:20px}
+#message{padding:10px;color:#ffd166}
 </style>
 </head>
 <body>
-<header><div class="brand"><div class="logo">CA</div><div>COMBAT ACADEMY<small>TRAIN HARD · FIGHT SMART</small></div></div><div class="row"><span id="topStatus" class="pill">READY</span><button id="logoutBtn" class="btn alt hidden">Logout</button></div></header>
-<main class="wrap" id="app"><div class="card"><span class="spinner"></span> Loading Combat Academy…</div></main>
-<div id="modalRoot"></div><footer>COMBAT ACADEMY · ATHLETE MANAGEMENT</footer>
-<script type="module">
-import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendEmailVerification,signOut,sendPasswordResetEmail, reload} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,doc,setDoc,getDoc,collection,getDocs,addDoc,updateDoc,deleteDoc,query,orderBy,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+<header><h1>COMBAT ACADEMY</h1><p>TRAIN HARD. FIGHT SMART.</p></header>
+<main>
+<div id="message"></div>
 
-const firebaseConfig={apiKey:"AIzaSyADZZZ5ukkcRP2Mcc5O5BmFDOhipKPydMWo",authDomain:"combat-academy-f770f.firebaseapp.com",projectId:"combat-academy-f770f",storageBucket:"combat-academy-f770f.firebasestorage.app",messagingSenderId:"782664049405",appId:"1:782664049405:web:7873196b8eb639ec069494"};
-const ADMIN="aivolution19@gmail.com",appFB=initializeApp(firebaseConfig),auth=getAuth(appFB),db=getFirestore(appFB);
-const $=id=>document.getElementById(id),app=$("app");let current=null,profile=null,tab="overview",sw=0,swBase=0,swRun=false,swTimer=null,cd=180,cdRun=false,cdTimer=null;
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const msg=(s,kind="error")=>`<p class="${kind}">${esc(s)}</p>`;
-function showModal(title,body){$("modalRoot").innerHTML=`<div class="modal" onclick="if(event.target===this)closeModal()"><div class="modalbox"><div class="row"><h2>${title}</h2><button class="btn alt" onclick="closeModal()">✕</button></div>${body}</div></div>`}
-window.closeModal=()=>{$("modalRoot").innerHTML=""};
-function authView(note=""){ $("topStatus").textContent="WELCOME";$("logoutBtn").classList.add("hidden");app.innerHTML=`<section class="hero animate"><div class="eyebrow">YOUR FIGHT STARTS HERE</div><h1>Train like a fighter.<br>Grow like a champion.</h1><p class="muted">Join your academy, track your progress and unlock achievements.</p></section><div class="grid" style="margin-top:14px"><div class="card"><h3>🥊 Train</h3><p class="muted">Your training journey, one session at a time.</p></div><div class="card"><h3>⚡ Improve</h3><p class="muted">Track fitness, attendance and progress.</p></div></div><div class="card"><div class="tabs"><button class="active" id="loginTab">Login</button><button id="registerTab">Register</button></div><div id="authForm"></div><div id="authMsg">${note}</div></div>`;$("loginTab").onclick=()=>formMode("login");$("registerTab").onclick=()=>formMode("register");formMode("login")}
-function formMode(mode){document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("active",b.id===(mode==="login"?"loginTab":"registerTab")));let f=$("authForm");if(mode==="login"){f.innerHTML=`<form id="loginForm" class="formgrid"><div class="full"><label>Email</label><input class="field" name="email" type="email" required></div><div class="full"><label>Password</label><input class="field" name="password" type="password" required></div><div class="full actions"><button class="btn">Login</button><button type="button" class="btn alt" id="forgot">Forgot password?</button></div></form>`;$("loginForm").onsubmit=login;$("forgot").onclick=forgot}else{f.innerHTML=`<form id="regForm" class="formgrid">
-${input("Full name","name","text",1)}${input("Mobile number","mobile","tel",1)}${input("Email","email","email",1)}${input("Password (min 6 characters)","password","password",1)}
-${input("Sport / discipline","sport","text",1)}${input("Date of birth","dob","date",1)}${select("Gender","gender",["Select","Male","Female","Other"])}${input("Weight (kg)","weight","number",0)}
-${input("Batch","batch","text",0)}${input("Emergency contact","emergencyContact","tel",0)}${input("Address","address","text",0,"full")}
-<div class="full"><button class="btn">Create account</button></div></form>`;$("regForm").onsubmit=register}}
-function input(label,name,type="text",required=0,cls="",placeholder=""){return `<div class="${cls}"><label>${label}</label><input class="field" name="${name}" type="${type}" ${required?"required":""} ${placeholder?`placeholder="${placeholder}"`:""}></div>`}
-function select(label,name,opts){return `<div><label>${label}</label><select class="field" name="${name}">${opts.map(x=>`<option>${x}</option>`).join("")}</select></div>`}
-async function login(e){e.preventDefault();let d=Object.fromEntries(new FormData(e.target));try{await signInWithEmailAndPassword(auth,d.email,d.password)}catch(err){$("authMsg").innerHTML=msg(friendly(err))}}
-async function register(e){e.preventDefault();let d=Object.fromEntries(new FormData(e.target));if(d.gender==="Select"){ $("authMsg").innerHTML=msg("Please select gender.");return}try{let cred=await createUserWithEmailAndPassword(auth,d.email,d.password);localStorage.setItem("ca_pending_"+cred.user.uid,JSON.stringify({...d,email:d.email,weight:Number(d.weight||0),role:"student",status:"pending"}));await sendEmailVerification(cred.user);$("authMsg").innerHTML=msg("Account created. Check your email and verify it. Your application is now waiting for admin approval.","success")}catch(err){$("authMsg").innerHTML=msg(friendly(err))}}
-async function forgot(){let email=prompt("Enter your registered email");if(!email)return;try{await sendPasswordResetEmail(auth,email);$("authMsg").innerHTML=msg("Password reset email sent.","success")}catch(e){$("authMsg").innerHTML=msg(friendly(e))}}
-function friendly(e){return e.code==="auth/email-already-in-use"?"This email is already registered.":e.code==="auth/weak-password"?"Use a password with at least 6 characters.":e.code==="auth/invalid-credential"?"Email or password is incorrect.":e.message||"Something went wrong."}
-async function refresh(){if(!current)return;await reload(current);if(!current.emailVerified){pendingView(true);return}
-let pending=localStorage.getItem("ca_pending_"+current.uid);
-if(pending){let data=JSON.parse(pending);await setDoc(doc(db,"students",current.uid),{...data,createdAt:serverTimestamp()});localStorage.removeItem("ca_pending_"+current.uid)}
-let s=await getDoc(doc(db,"students",current.uid));if(current.email.toLowerCase()===ADMIN){profile={role:"admin"};adminView();return}if(!s.exists()){app.innerHTML=`<div class="card">${msg("Student profile not found. Please contact academy admin.")}</div>`;return}profile=s.data();if(profile.status!=="approved"){pendingView(false);return}studentView()}
-function pendingView(needVerify){$("topStatus").textContent="PENDING";$("logoutBtn").classList.remove("hidden");app.innerHTML=`<section class="hero animate"><div class="eyebrow">APPLICATION RECEIVED</div><h1>You're one step closer<br>to the fight team! 🥊</h1><p class="muted">Your account is not active yet. ${needVerify?"Please verify your email first.":"Your academy coach is reviewing your registration."}</p></section><div class="card" style="text-align:center;margin-top:15px"><div style="font-size:48px">⏳</div><h2>${needVerify?"Verify your email":"Pending approval"}</h2><p class="muted">${needVerify?"Open the verification link sent to your email, then tap the button below.":"Your dashboard will unlock after the admin approves your request. Log in again later to check."}</p><div class="actions" style="justify-content:center">${needVerify?'<button class="btn" id="verifyBtn">I have verified my email</button><button class="btn alt" id="resendBtn">Resend email</button>':'<button class="btn" id="checkBtn">Check approval status</button>'}</div><div id="pendingMsg"></div></div>`;$("checkBtn")?.addEventListener("click",refresh);$("verifyBtn")?.addEventListener("click",refresh);$("resendBtn")?.addEventListener("click",async()=>{try{await sendEmailVerification(current);$("pendingMsg").innerHTML=msg("Verification email sent.","success")}catch(e){$("pendingMsg").innerHTML=msg(friendly(e))}})}
-function navButtons(){return `<div class="tabs">${[["overview","🏠 Overview"],["attendance","☑ Attendance"],["training","🥊 Training"],["fitness","⚡ Fitness"],["diet","🥗 Diet"],["fees","₹ Fees"],["achievements","🏆 Awards"],["tools","⏱ Timer"]].map(([k,v])=>`<button class="${tab===k?"active":""}" data-tab="${k}">${v}</button>`).join("")}</div>`}
-async function studentView(){ $("topStatus").textContent="ATHLETE";$("logoutBtn").classList.remove("hidden");let name=profile.name||current.email.split("@")[0];let xp=Number(profile.xp||0),level=xp>=1000?"Champion":xp>=500?"Warrior":xp>=150?"Fighter":"Rookie",next=xp>=1000?1000:xp>=500?1000:xp>=150?500:150,prev=xp>=1000?1000:xp>=500?500:xp>=150?150:0,pct=Math.min(100,Math.round((xp-prev)/(next-prev||1)*100));app.innerHTML=`<section class="hero animate"><div class="eyebrow">ATHLETE ZONE · ${esc(profile.sport||"COMBAT SPORTS")}</div><h1>Hey, ${esc(name)}! 👊</h1><p class="muted">Every champion starts with one more round. Keep showing up.</p><div class="row"><span class="pill">⚡ ${level} LEVEL</span><span class="xp">${xp} XP</span></div><div class="bar" style="margin-top:12px"><i style="width:${pct}%"></i></div><small class="muted">${Math.max(0,next-xp)} XP to next level</small></section>${navButtons()}<div id="studentContent"></div>`;document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;studentView()});await studentTab()}
-async function getRecords(type){let snap=await getDocs(collection(db,"students",current.uid,type));return snap.docs.map(x=>({id:x.id,...x.data()}))}
-async function studentTab(){let c=$("studentContent");c.innerHTML='<div class="card"><span class="spinner"></span> Loading your records…</div>';try{let rows=await getRecords(tab==="achievements"?"achievements":tab);if(tab==="tools"){c.innerHTML=timerUI();startTimers();return}
-if(tab==="overview"){let [a,t,f]=await Promise.all(["attendance","training","fitness"].map(getRecords));c.innerHTML=`<div class="grid">${statCard("Attendance",a.length,"☑")}${statCard("Training sessions",t.length,"🥊")}${statCard("Fitness records",f.length,"⚡")}</div><div class="card"><h3>👤 My profile</h3><div class="grid">${profileLine("Name",profile.name)}${profileLine("Email",profile.email)}${profileLine("Mobile",profile.mobile)}${profileLine("Sport",profile.sport)}${profileLine("Batch",profile.batch)}${profileLine("Weight",profile.weight+" kg")}</div></div><div class="notice">Your records are private to your account. Ask your coach to update your training and progress.</div>`}else{let title={attendance:"Attendance history",training:"My training plans",fitness:"Fitness progress",diet:"My diet plan",fees:"Fee records",achievements:"Achievements"}[tab];c.innerHTML=`<div class="card"><h3>${title}</h3>${rows.length?`<div class="list">${rows.map(r=>`<div class="item"><div class="row"><b>${esc(r.title||r.metric||r.date||r.month||"Record")}</b><span class="pill">${esc(r.date||r.status||"")}</span></div><p>${esc(r.details||r.notes||r.value||r.description||"")}</p>${r.amount?`<b>₹${esc(r.amount)}</b>`:""}</div>`).join("")}</div>`:'<div class="muted">No records yet. Your coach will add them here.</div>'}</div>`}}catch(e){c.innerHTML=msg("Could not load records: "+e.message)}}
-function statCard(t,n,i){return `<div class="stat"><span>${i} ${t}</span><strong>${n}</strong></div>`}function profileLine(k,v){return `<div class="item"><small>${k}</small><b>${esc(v||"—")}</b></div>`}
-function timerUI(){return `<div class="grid"><div class="card"><h3>⏱ Stopwatch</h3><div class="timer" id="sw">00:00.00</div><div class="actions"><button class="btn" id="swBtn">Start</button><button class="btn alt" id="swReset">Reset</button></div></div><div class="card"><h3>🥊 Round timer</h3><label>Round length (seconds)</label><input class="field" id="roundLen" type="number" min="1" value="180"><div class="timer" id="cd">03:00</div><div class="actions"><button class="btn" id="cdBtn">Start</button><button class="btn alt" id="cdReset">Reset</button></div></div></div>`}
-function startTimers(){if(tab!=="tools")return;$("swBtn").onclick=()=>{if(swRun){swBase+=Date.now()-sw;swRun=false;clearInterval(swTimer);$("swBtn").textContent="Start"}else{sw=Date.now();swRun=true;$("swBtn").textContent="Pause";swTimer=setInterval(()=>{let n=swBase+Date.now()-sw;$("sw").textContent=`${String(Math.floor(n/60000)).padStart(2,"0")}:${String(Math.floor(n/1000)%60).padStart(2,"0")}.${String(Math.floor(n/10)%100).padStart(2,"0")}`},50)}};$("swReset").onclick=()=>{swRun=false;clearInterval(swTimer);swBase=0;$("sw").textContent="00:00.00";$("swBtn").textContent="Start"};$("cdBtn").onclick=()=>{if(cdRun){cdRun=false;clearInterval(cdTimer);$("cdBtn").textContent="Start"}else{if(cd<=0)cd=Number($("roundLen").value)||180;cdRun=true;$("cdBtn").textContent="Pause";cdTimer=setInterval(()=>{cd=Math.max(0,cd-1);$("cd").textContent=`${String(Math.floor(cd/60)).padStart(2,"0")}:${String(cd%60).padStart(2,"0")}`;if(!cd){cdRun=false;clearInterval(cdTimer);$("cdBtn").textContent="Start";alert("Round complete! 🥊")}},1000)}};$("cdReset").onclick=()=>{cdRun=false;clearInterval(cdTimer);cd=Number($("roundLen").value)||180;$("cd").textContent=`${String(Math.floor(cd/60)).padStart(2,"0")}:${String(cd%60).padStart(2,"0")}`;$("cdBtn").textContent="Start"}}
-function adminView(){tab="requests";$("topStatus").textContent="ADMIN";$("logoutBtn").classList.remove("hidden");app.innerHTML=`<section class="hero"><div class="eyebrow">COACH CONTROL CENTER</div><h1>Welcome back, Coach. 🥊</h1><p class="muted">Review registrations and manage athlete records.</p></section><div class="tabs"><button class="active" id="reqTab">Pending requests</button><button id="allTab">All students</button></div><div id="adminContent"></div>`;$("reqTab").onclick=()=>loadAdmin("pending");$("allTab").onclick=()=>loadAdmin("all");loadAdmin("pending")}
-async function loadAdmin(mode){let c=$("adminContent");c.innerHTML='<div class="card"><span class="spinner"></span> Loading…</div>';try{let snap=await getDocs(collection(db,"students"));let all=snap.docs.map(x=>({id:x.id,...x.data()})).filter(x=>x.email!==ADMIN);let arr=mode==="pending"?all.filter(x=>x.status!=="approved"):all;c.innerHTML=arr.length?`<div class="list">${arr.map(s=>`<div class="item"><div class="row"><div><b>${esc(s.name||s.email)}</b><small>${esc(s.email)} · ${esc(s.sport||"")}</small><small>Status: ${esc(s.status||"pending")}</small></div><span class="pill">${esc(s.batch||"No batch")}</span></div><div class="actions">${s.status!=="approved"?`<button class="btn good" onclick="approve('${s.id}')">Approve</button><button class="btn warn" onclick="reject('${s.id}')">Reject</button>`:""}<button class="btn alt" onclick="recordModal('${s.id}','${esc(s.name||"Student")}')">＋ Add record</button></div></div>`).join("")}</div>`:'<div class="card muted">No students found.</div>'}catch(e){c.innerHTML=msg("Admin list error: "+e.message)}}
-window.approve=async id=>{try{await updateDoc(doc(db,"students",id),{status:"approved",approvedAt:serverTimestamp()});loadAdmin("pending")}catch(e){alert(e.message)}};
-window.reject=async id=>{try{await updateDoc(doc(db,"students",id),{status:"rejected"});loadAdmin("pending")}catch(e){alert(e.message)}};
-window.recordModal=(uid,name)=>{showModal("Add student record",`<p class="muted">For ${esc(name)}</p><form id="recordForm" class="formgrid">${select("Record type","type",["attendance","training","fitness","diet","fees","achievements"])}${input("Date / month","date","date")}${input("Title / metric","title")}${input("Value / amount","value")}${input("Unit / status","unit")}${input("Details / coach remarks","details","text",0,"full")}<div class="full"><button class="btn">Save record</button></div></form>`);$("recordForm").onsubmit=async e=>{e.preventDefault();let d=Object.fromEntries(new FormData(e.target)),type=d.type;try{await addDoc(collection(db,"students",uid,type),{...d,createdAt:serverTimestamp()});closeModal();alert("Record saved.")}catch(err){alert(err.message)}}};
-function logout(){signOut(auth);profile=null} $("logoutBtn").onclick=logout;
-function pendingBoot(){authView();onAuthStateChanged(auth,async u=>{current=u;if(!u){authView();return}try{await refresh()}catch(e){app.innerHTML=`<div class="card">${msg("App error: "+e.message)}</div>`}})}
-pendingBoot();
+<section id="auth">
+<div class="card">
+<h2>Student Login</h2>
+<input id="loginEmail" type="email" placeholder="Email">
+<div class="row"><input id="loginPass" type="password" placeholder="Password"><button class="alt" onclick="toggle('loginPass')">Show</button></div>
+<button onclick="studentLogin()">Login as Student</button>
+<button class="alt" onclick="resendVerification()">Resend Verification Email</button>
+</div>
+
+<div class="card">
+<h2>Student Registration</h2>
+<input id="rName" placeholder="Full Name">
+<input id="rEmail" type="email" placeholder="Email">
+<div class="row"><input id="rPass" type="password" placeholder="Password (min 6 characters)"><button class="alt" onclick="toggle('rPass')">Show</button></div>
+<div class="row">
+<input id="rDob" type="date" title="Date of Birth">
+<input id="rAge" type="number" placeholder="Age">
+</div>
+<div class="row">
+<input id="rWeight" type="number" placeholder="Weight (kg)">
+<input id="rHeight" type="number" placeholder="Height (cm)">
+</div>
+<div class="row">
+<input id="rMobile" placeholder="Mobile">
+<input id="rBatch" placeholder="Class / Batch">
+</div>
+<textarea id="rAddress" placeholder="Address"></textarea>
+<button onclick="register()">Register & Verify Email</button>
+<p class="small">Registration ke baad email mein verification link aayega. Verify karke Student Login karo.</p>
+</div>
+
+<div class="card">
+<h2>Admin Login</h2>
+<input id="aEmail" type="email" placeholder="Admin Email">
+<input id="aPass" type="password" placeholder="Admin Password">
+<button onclick="adminLogin()">Admin Login</button>
+</div>
+</section>
+
+<section id="student" class="hidden">
+<div class="card">
+<div class="row"><h2>Student Dashboard</h2><button class="alt" onclick="logout()">Logout</button></div>
+<div id="profile"></div>
+</div>
+<nav>
+<button onclick="tab('schedule')">Schedule</button>
+<button onclick="tab('activity')">Daily Activity</button>
+<button onclick="tab('achievements')">Achievements</button>
+<button onclick="tab('timer')">Stopwatch & Timer</button>
+</nav>
+<div class="card" id="schedule">
+<h2>My Weekly Schedule</h2><div id="scheduleData">Loading...</div>
+</div>
+<div class="card hidden" id="activity">
+<h2>Submit Daily Activity</h2>
+<input id="actDate" type="date">
+<input id="actExercise" placeholder="Exercise / Training">
+<input id="actDuration" type="number" placeholder="Duration in minutes">
+<textarea id="actNotes" placeholder="What did you complete today?"></textarea>
+<button onclick="submitActivity()">Submit Activity</button>
+<h3>My Activity Records</h3><div id="myActivity"></div>
+</div>
+<div class="card hidden" id="achievements">
+<h2>My Achievements</h2><div id="achievementData"></div>
+</div>
+<div class="card hidden" id="timer">
+<h2>Stopwatch</h2><div class="timer" id="sw">00:00:00</div>
+<button onclick="swStart()">Start</button><button class="alt" onclick="swPause()">Pause</button><button class="alt" onclick="swReset()">Reset</button>
+<hr>
+<h2>Round Timer</h2>
+<div class="row">
+<input id="roundMin" type="number" min="1" value="3" placeholder="Round minutes">
+<input id="restSec" type="number" min="1" value="60" placeholder="Rest seconds">
+<input id="rounds" type="number" min="1" value="3" placeholder="Number of rounds">
+</div>
+<div class="timer" id="rt">03:00</div><p id="rtStatus" class="small">Ready</p>
+<button onclick="rtStart()">Start</button><button class="alt" onclick="rtPause()">Pause</button><button class="alt" onclick="rtReset()">Reset</button>
+</div>
+</section>
+
+<section id="admin" class="hidden">
+<div class="card"><div class="row"><h2>Admin Dashboard</h2><button class="alt" onclick="logout()">Logout</button></div><p class="small">Manage students, schedules, achievements and activity.</p></div>
+<div class="card"><h2>All Students</h2><div id="students">Loading...</div></div>
+<div class="card">
+<h2>Selected Student</h2><p id="selected">Select a student above.</p>
+<h3>Assign Weekly Schedule</h3>
+<input id="sDay" placeholder="Day e.g. Monday">
+<input id="sTime" placeholder="Time">
+<input id="sWorkout" placeholder="Workout / Training plan">
+<button onclick="addSchedule()">Save Schedule</button>
+<h3>Add Achievement</h3>
+<input id="achTitle" placeholder="Achievement title">
+<textarea id="achDesc" placeholder="Description"></textarea>
+<button onclick="addAchievement()">Save Achievement</button>
+</div>
+<div class="card"><h2>Selected Student Activity</h2><div id="adminActivity">Select a student.</div></div>
+</section>
+</main>
+
+<script>
+const firebaseConfig={
+ apiKey:"AIzaSyADZZZ5ukkcRP2Mcc5O5BmFDOhipKPydMWo",
+ authDomain:"combat-academy-f770f.firebaseapp.com",
+ projectId:"combat-academy-f770f",
+ storageBucket:"combat-academy-f770f.firebasestorage.app",
+ messagingSenderId:"782664049405",
+ appId:"1:782664049405:web:7873196b8eb639ec069494"
+};
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth(),db=firebase.firestore();
+const ADMIN="aivolution19@gmail.com";
+let me=null,selected=null;
+
+auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(e=>say(e.message));
+function say(t){document.getElementById("message").textContent=t}
+function v(id){return document.getElementById(id).value.trim()}
+function toggle(id){let x=document.getElementById(id);x.type=x.type==="password"?"text":"password"}
+function safe(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function screen(id){["auth","student","admin"].forEach(x=>document.getElementById(x).classList.toggle("hidden",x!==id))}
+function tab(id){["schedule","activity","achievements","timer"].forEach(x=>document.getElementById(x).classList.toggle("hidden",x!==id))}
+
+async function register(){
+ try{
+  const name=v("rName"),email=v("rEmail"),pass=v("rPass");
+  if(!name||!email||pass.length<6)throw Error("Name, valid email and password (6+ characters) required.");
+  const c=await auth.createUserWithEmailAndPassword(email,pass);
+  await c.user.updateProfile({displayName:name});
+  await db.collection("students").doc(c.user.uid).set({
+   name,email,dob:v("rDob"),age:v("rAge"),weight:v("rWeight"),
+   height:v("rHeight"),mobile:v("rMobile"),batch:v("rBatch"),
+   address:v("rAddress"),role:"student",
+   createdAt:firebase.firestore.FieldValue.serverTimestamp()
+  });
+  await c.user.sendEmailVerification();
+  await auth.signOut();
+  say("Registration saved. Email verification link sent. Verify email, then login.");
+ }catch(e){say(e.message)}
+}
+
+async function studentLogin(){
+ try{
+  const c=await auth.signInWithEmailAndPassword(v("loginEmail"),v("loginPass"));
+  await c.user.reload();
+  if(!c.user.emailVerified){await auth.signOut();throw Error("Please verify your email first. Check inbox and spam.");}
+  if(c.user.email.toLowerCase()===ADMIN){await auth.signOut();throw Error("Use Admin Login for this account.");}
+  await openStudent(c.user.uid);
+ }catch(e){say(e.message)}
+}
+async function adminLogin(){
+ try{
+  const c=await auth.signInWithEmailAndPassword(v("aEmail"),v("aPass"));
+  await c.user.reload();
+  if(c.user.email.toLowerCase()!==ADMIN||!c.user.emailVerified){await auth.signOut();throw Error("Admin account not authorised or email not verified.");}
+  screen("admin");await loadStudents();
+ }catch(e){say(e.message)}
+}
+async function resendVerification(){
+ try{
+  const email=v("loginEmail"),pass=v("loginPass");
+  if(!email||!pass)throw Error("Enter your email and password first.");
+  const c=await auth.signInWithEmailAndPassword(email,pass);
+  await c.user.reload();
+  if(c.user.emailVerified){await auth.signOut();throw Error("Email already verified. Please login.");}
+  await c.user.sendEmailVerification();await auth.signOut();
+  say("Verification email sent again.");
+ }catch(e){say(e.message)}
+}
+async function openStudent(uid){
+ const d=await db.collection("students").doc(uid).get();
+ if(!d.exists)throw Error("Student profile not found. Contact admin.");
+ me={uid,...d.data()};
+ screen("student");tab("schedule");
+ document.getElementById("profile").innerHTML=
+ `<div class="stat"><b>${safe(me.name)}</b></div>
+ <div class="stat">Email: ${safe(me.email)}</div>
+ <div class="stat">DOB: ${safe(me.dob||"-")} | Age: ${safe(me.age||"-")}</div>
+ <div class="stat">Weight: ${safe(me.weight||"-")} kg | Height: ${safe(me.height||"-")} cm</div>
+ <div class="stat">Batch: ${safe(me.batch||"-")} | Mobile: ${safe(me.mobile||"-")}</div>
+ <div class="stat">Address: ${safe(me.address||"-")}</div>`;
+ await Promise.all([loadSchedule(),loadMyActivity(),loadAchievements()]);
+}
+async function loadSchedule(){
+ const el=document.getElementById("scheduleData");
+ try{
+  const q=await db.collection("students").doc(me.uid).collection("schedule").get();
+  el.innerHTML=q.empty?"No schedule assigned yet.":q.docs.map(d=>{let x=d.data();return `<div class="item"><b>${safe(x.day)}</b> ${safe(x.time)}<br>${safe(x.workout)}</div>`}).join("");
+ }catch(e){el.textContent=e.message}
+}
+async function submitActivity(){
+ try{
+  if(!v("actExercise"))throw Error("Enter exercise name.");
+  await db.collection("students").doc(me.uid).collection("activity").add({
+   date:v("actDate")||new Date().toISOString().slice(0,10),
+   exercise:v("actExercise"),duration:Number(v("actDuration")||0),
+   notes:v("actNotes"),createdAt:firebase.firestore.FieldValue.serverTimestamp()
+  });
+  say("Activity submitted successfully.");["actExercise","actDuration","actNotes"].forEach(x=>document.getElementById(x).value="");
+  await loadMyActivity();
+ }catch(e){say(e.message)}
+}
+async function loadMyActivity(){
+ const el=document.getElementById("myActivity");
+ try{
+  const q=await db.collection("students").doc(me.uid).collection("activity").get();
+  el.innerHTML=q.empty?"No activity records yet.":q.docs.map(d=>{let x=d.data();return `<div class="item">${safe(x.date)} — ${safe(x.exercise)}<br>${safe(x.duration)} min<br>${safe(x.notes)}</div>`}).join("");
+ }catch(e){el.textContent=e.message}
+}
+async function loadAchievements(){
+ const el=document.getElementById("achievementData");
+ try{
+  const q=await db.collection("students").doc(me.uid).collection("achievements").get();
+  el.innerHTML=q.empty?"No achievements added yet.":q.docs.map(d=>{let x=d.data();return `<div class="item"><b>${safe(x.title)}</b><br>${safe(x.description)}</div>`}).join("");
+ }catch(e){el.textContent=e.message}
+}
+async function loadStudents(){
+ const el=document.getElementById("students");
+ try{
+  const q=await db.collection("students").get();
+  el.innerHTML=q.empty?"No students registered.":q.docs.map(d=>{let x=d.data();return `<div class="item"><b>${safe(x.name)}</b><br>${safe(x.email)} — ${safe(x.batch||"No batch")}<br><button onclick="chooseStudent('${d.id}')">Manage</button></div>`}).join("");
+ }catch(e){el.textContent=e.message}
+}
+async function chooseStudent(uid){
+ selected=uid;
+ try{
+  const d=await db.collection("students").doc(uid).get();
+  document.getElementById("selected").textContent="Selected: "+d.data().name+" ("+d.data().email+")";
+  await loadAdminActivity();
+ }catch(e){say(e.message)}
+}
+async function addSchedule(){
+ try{
+  if(!selected)throw Error("Select a student first.");
+  if(!v("sDay")||!v("sWorkout"))throw Error("Enter day and workout.");
+  await db.collection("students").doc(selected).collection("schedule").add({
+   day:v("sDay"),time:v("sTime"),workout:v("sWorkout"),
+   createdAt:firebase.firestore.FieldValue.serverTimestamp()
+  });
+  say("Schedule saved.");["sDay","sTime","sWorkout"].forEach(x=>document.getElementById(x).value="");
+ }catch(e){say(e.message)}
+}
+async function addAchievement(){
+ try{
+  if(!selected)throw Error("Select a student first.");
+  if(!v("achTitle"))throw Error("Enter achievement title.");
+  await db.collection("students").doc(selected).collection("achievements").add({
+   title:v("achTitle"),description:v("achDesc"),
+   createdAt:firebase.firestore.FieldValue.serverTimestamp()
+  });
+  say("Achievement saved.");document.getElementById("achTitle").value="";document.getElementById("achDesc").value="";
+ }catch(e){say(e.message)}
+}
+async function loadAdminActivity(){
+ const el=document.getElementById("adminActivity");
+ try{
+  const q=await db.collection("students").doc(selected).collection("activity").get();
+  el.innerHTML=q.empty?"No activity records.":q.docs.map(d=>{let x=d.data();return `<div class="item">${safe(x.date)} — ${safe(x.exercise)}<br>${safe(x.duration)} min<br>${safe(x.notes)}</div>`}).join("");
+ }catch(e){el.textContent=e.message}
+}
+async function logout(){await auth.signOut();me=null;selected=null;screen("auth");say("Logged out.");}
+auth.onAuthStateChanged(async user=>{
+ if(!user){screen("auth");return}
+ try{
+  await user.reload();
+  if(!user.emailVerified){await auth.signOut();screen("auth");say("Please verify your email before login.");return}
+  if(user.email.toLowerCase()===ADMIN){screen("admin");await loadStudents();}
+  else await openStudent(user.uid);
+ }catch(e){say(e.message);await auth.signOut()}
+});
+
+// Stopwatch
+let sw=0,swInt=null;
+function drawSW(){let h=String(Math.floor(sw/3600)).padStart(2,"0"),m=String(Math.floor(sw%3600/60)).padStart(2,"0"),s=String(sw%60).padStart(2,"0");document.getElementById("sw").textContent=`${h}:${m}:${s}`}
+function swStart(){if(!swInt)swInt=setInterval(()=>{sw++;drawSW()},1000)}
+function swPause(){clearInterval(swInt);swInt=null}
+function swReset(){swPause();sw=0;drawSW()}
+
+// Round/rest timer
+let rtInt=null,remaining=180,round=1,total=3,rest=60,phase="ready";
+function drawRT(){document.getElementById("rt").textContent=String(Math.floor(remaining/60)).padStart(2,"0")+":"+String(remaining%60).padStart(2,"0")}
+function rtStart(){
+ if(rtInt)return;
+ if(phase==="ready"){total=Math.max(1,Number(v("rounds")||3));rest=Math.max(1,Number(v("restSec")||60));round=1;remaining=Math.max(1,Number(v("roundMin")||3))*60;phase="round"}
+ document.getElementById("rtStatus").textContent=phase==="round"?`Round ${round}/${total}`:"Rest";
+ rtInt=setInterval(()=>{
+  remaining--;drawRT();
+  if(remaining<=0){
+   if(phase==="round"&&round<total){phase="rest";remaining=rest;document.getElementById("rtStatus").textContent="Rest";}
+   else if(phase==="rest"){round++;phase="round";remaining=Math.max(1,Number(v("roundMin")||3))*60;document.getElementById("rtStatus").textContent=`Round ${round}/${total}`;}
+   else{rtPause();phase="ready";document.getElementById("rtStatus").textContent="Training complete!";}
+  }
+ },1000);
+}
+function rtPause(){clearInterval(rtInt);rtInt=null}
+function rtReset(){rtPause();phase="ready";round=1;remaining=Math.max(1,Number(v("roundMin")||3))*60;drawRT();document.getElementById("rtStatus").textContent="Ready"}
+drawSW();drawRT();
 </script>
-</body></html>
+</body>
+</html>
