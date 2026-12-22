@@ -1,0 +1,386 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Combat Academy</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b0b0b;color:#fff;font-family:Arial,sans-serif}
+header{background:#171717;padding:22px 12px;text-align:center;border-bottom:3px solid #ed2525}
+header h1{margin:0;color:#ff3030;letter-spacing:2px}
+header p{color:#aaa;font-size:12px}
+main{max-width:650px;margin:auto;padding:15px}
+.card{background:#191919;border:1px solid #333;border-radius:14px;padding:18px;margin:15px 0}
+h2{color:#ff3838;margin-top:0}
+input,select{width:100%;padding:13px;margin:7px 0;background:#292929;color:white;border:1px solid #555;border-radius:8px}
+button{background:#e32626;color:white;border:0;padding:12px 16px;border-radius:8px;font-weight:bold;margin:5px 2px;cursor:pointer}
+.secondary{background:#444}
+.green{background:#167b45}
+.orange{background:#a65a0a}
+.hidden{display:none!important}
+.small{font-size:12px;color:#aaa;line-height:1.5}
+.timer{font-size:45px;text-align:center;font-weight:bold;margin:20px 0;font-variant-numeric:tabular-nums}
+.student{background:#292929;padding:12px;border-radius:9px;margin:10px 0;overflow-wrap:anywhere}
+hr{border:0;border-top:1px solid #444;margin:20px 0}
+</style>
+</head>
+<body>
+<header>
+<h1>COMBAT ACADEMY</h1>
+<p>TRAIN HARD • FIGHT SMART • NEVER QUIT</p>
+</header>
+<main>
+
+<section id="auth">
+<div class="card">
+<h2>Student / Admin Login</h2>
+<input id="loginEmail" type="email" placeholder="Email address">
+<input id="loginPassword" type="password" placeholder="Password">
+<button onclick="login()">LOGIN</button>
+<p id="loginMessage" class="small"></p>
+<button class="secondary" onclick="verifyNow()">I HAVE VERIFIED MY EMAIL</button>
+<button class="secondary" onclick="resendVerification()">RESEND VERIFICATION EMAIL</button>
+</div>
+
+<div class="card">
+<h2>New Student Registration</h2>
+<p class="small">Register here. Your account will remain pending until Academy Admin approves it.</p>
+<input id="name" placeholder="Full Name">
+<input id="mobile" type="tel" placeholder="Mobile Number">
+<input id="sport" placeholder="Sport (Boxing / MMA / Karate)">
+<input id="dob" type="date">
+<select id="gender">
+<option value="">Select Gender</option>
+<option>Male</option><option>Female</option><option>Other</option>
+</select>
+<input id="address" placeholder="Full Address">
+<input id="emergencyContact" type="tel" placeholder="Emergency Contact">
+<input id="weight" type="number" placeholder="Weight in KG">
+<input id="batch" placeholder="Training Batch">
+<input id="regEmail" type="email" placeholder="Email Address">
+<input id="regPassword" type="password" placeholder="Create Password (minimum 6 characters)">
+<button onclick="register()">REGISTER NOW</button>
+<p id="regMessage" class="small"></p>
+</div>
+</section>
+
+<section id="dashboard" class="hidden">
+<div class="card">
+<h2 id="welcome">Welcome</h2>
+<p id="accountStatus"></p>
+<button class="secondary" onclick="logout()">LOGOUT</button>
+</div>
+
+<div id="adminPanel" class="card hidden">
+<h2>ADMIN PANEL</h2>
+<p class="small">Review new student registrations.</p>
+<div id="studentList">Loading...</div>
+</div>
+
+<div class="card">
+<h2>STOPWATCH</h2>
+<div class="timer" id="watch">00:00:00</div>
+<button onclick="startWatch()">START</button>
+<button class="secondary" onclick="pauseWatch()">PAUSE</button>
+<button class="secondary" onclick="resetWatch()">RESET</button>
+<button class="secondary" onclick="lapWatch()">LAP</button>
+<div id="laps" class="small"></div>
+</div>
+
+<div class="card">
+<h2>ROUND / REST TIMER</h2>
+<label class="small">Round duration (minutes)</label>
+<input id="roundMinutes" type="number" min="1" value="3">
+<label class="small">Rest duration (seconds)</label>
+<input id="restSeconds" type="number" min="0" value="60">
+<label class="small">Number of rounds</label>
+<input id="roundCount" type="number" min="1" value="3">
+<div class="timer" id="roundClock">03:00</div>
+<p id="roundStatus" class="small">Ready to train</p>
+<button onclick="startRounds()">START</button>
+<button class="secondary" onclick="pauseRounds()">PAUSE</button>
+<button class="secondary" onclick="resetRounds()">RESET</button>
+</div>
+</section>
+</main>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+ getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,
+ sendEmailVerification,signOut,onAuthStateChanged, reload
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {
+ getFirestore,doc,setDoc,getDoc,collection,getDocs,
+ updateDoc,serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig={
+ apiKey:"AIzaSyADZZ5ukkcRP2Mcc5O5BmFDOhipKPydMWo",
+ authDomain:"combat-academy-f770f.firebaseapp.com",
+ projectId:"combat-academy-f770f",
+ storageBucket:"combat-academy-f770f.firebasestorage.app",
+ messagingSenderId:"782664049405",
+ appId:"1:782664049405:web:7873196b8eb639ec069494"
+};
+
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
+const adminEmail="aivolution19@gmail.com";
+let currentUser=null;
+
+const $=id=>document.getElementById(id);
+const message=(id,text)=>$(id).textContent=text;
+
+window.register=async()=>{
+ const data={
+  name:$("name").value.trim(),
+  mobile:$("mobile").value.trim(),
+  sport:$("sport").value.trim(),
+  dob:$("dob").value,
+  gender:$("gender").value,
+  address:$("address").value.trim(),
+  emergencyContact:$("emergencyContact").value.trim(),
+  weight:$("weight").value,
+  batch:$("batch").value.trim()
+ };
+ const email=$("regEmail").value.trim();
+ const password=$("regPassword").value;
+
+ if(Object.values(data).some(v=>!v)||!email||!password){
+  return message("regMessage","Please complete all fields.");
+ }
+ if(password.length<6)return message("regMessage","Password must be at least 6 characters.");
+ if(!/^[0-9]{10}$/.test(data.mobile))return message("regMessage","Enter a valid 10 digit mobile number.");
+
+ try{
+  const credential=await createUserWithEmailAndPassword(auth,email,password);
+  localStorage.setItem("combatPendingProfile",JSON.stringify(data));
+  await sendEmailVerification(credential.user);
+  message("regMessage","Verification email sent. Open your email, verify it, then return here and press I HAVE VERIFIED MY EMAIL.");
+ }catch(e){message("regMessage",e.message);}
+};
+
+window.login=async()=>{
+ try{
+  await signInWithEmailAndPassword(auth,$("loginEmail").value.trim(),$("loginPassword").value);
+ }catch(e){message("loginMessage",e.message);}
+};
+
+window.verifyNow=async()=>{
+ try{
+  if(!auth.currentUser)throw Error("First login with your email and password.");
+  await reload(auth.currentUser);
+  const user=auth.currentUser;
+  if(!user.emailVerified)throw Error("Email is not verified yet. Check your inbox.");
+  await savePendingProfile(user);
+  await refreshUser();
+ }catch(e){message("loginMessage",e.message);}
+};
+
+window.resendVerification=async()=>{
+ try{
+  if(!auth.currentUser)throw Error("Login first.");
+  await sendEmailVerification(auth.currentUser);
+  message("loginMessage","Verification email sent again.");
+ }catch(e){message("loginMessage",e.message);}
+};
+
+async function savePendingProfile(user){
+ const raw=localStorage.getItem("combatPendingProfile");
+ if(!raw)return;
+ const data=JSON.parse(raw);
+ await setDoc(doc(db,"students",user.uid),{
+  ...data,email:user.email,status:"pending",role:"student",
+  createdAt:serverTimestamp()
+ });
+ localStorage.removeItem("combatPendingProfile");
+}
+
+async function refreshUser(){
+ if(auth.currentUser){
+  await reload(auth.currentUser);
+  renderUser(auth.currentUser);
+ }
+}
+
+onAuthStateChanged(auth,async user=>{
+ currentUser=user;
+ if(!user){
+  $("auth").classList.remove("hidden");
+  $("dashboard").classList.add("hidden");
+  return;
+ }
+ if(!user.emailVerified){
+  $("auth").classList.remove("hidden");
+  $("dashboard").classList.add("hidden");
+  message("loginMessage","Please verify your email, then press I HAVE VERIFIED MY EMAIL.");
+  return;
+ }
+ try{
+  await savePendingProfile(user);
+  await renderUser(user);
+ }catch(e){
+  $("auth").classList.remove("hidden");
+  $("dashboard").classList.add("hidden");
+  message("loginMessage","Database error: "+e.message);
+ }
+});
+
+async function renderUser(user){
+ $("auth").classList.add("hidden");
+ $("dashboard").classList.remove("hidden");
+ $("welcome").textContent="Welcome, "+user.email;
+
+ if(user.email===adminEmail){
+  $("accountStatus").textContent="Administrator account";
+  $("adminPanel").classList.remove("hidden");
+  await loadStudents();
+  return;
+ }
+
+ $("adminPanel").classList.add("hidden");
+ const snap=await getDoc(doc(db,"students",user.uid));
+ if(!snap.exists()){
+  $("accountStatus").textContent="Profile not found. Contact Academy Admin.";
+  return;
+ }
+ const status=snap.data().status;
+ $("accountStatus").textContent="Account status: "+status.toUpperCase();
+ if(status==="pending")$("accountStatus").textContent+=" — Waiting for Admin approval.";
+ if(status==="rejected")$("accountStatus").textContent+=" — Please contact Admin.";
+ if(status==="approved")$("accountStatus").textContent+=" — Welcome to training!";
+}
+
+async function loadStudents(){
+ const area=$("studentList");
+ area.textContent="Loading students...";
+ try{
+  const result=await getDocs(collection(db,"students"));
+  area.innerHTML="";
+  let count=0;
+  result.forEach(item=>{
+   const s=item.data();
+   count++;
+   const box=document.createElement("div");
+   box.className="student";
+   const details=document.createElement("p");
+   details.textContent=[s.name,s.email,s.mobile,s.sport,s.batch,s.status].join(" | ");
+   box.appendChild(details);
+
+   if(s.status==="pending"){
+    const approve=document.createElement("button");
+    approve.textContent="APPROVE";
+    approve.className="green";
+    approve.onclick=async()=>{
+     try{await updateDoc(doc(db,"students",item.id),{status:"approved"});await loadStudents();}
+     catch(e){alert(e.message);}
+    };
+    const reject=document.createElement("button");
+    reject.textContent="REJECT";
+    reject.className="orange";
+    reject.onclick=async()=>{
+     try{await updateDoc(doc(db,"students",item.id),{status:"rejected"});await loadStudents();}
+     catch(e){alert(e.message);}
+    };
+    box.append(approve,reject);
+   }
+   area.appendChild(box);
+  });
+  if(!count)area.textContent="No student registrations yet.";
+ }catch(e){area.textContent="Error: "+e.message;}
+}
+
+window.logout=()=>signOut(auth);
+
+// Stopwatch
+let watchSeconds=0,watchInterval=null,lapNumber=0;
+function displayWatch(){
+ const h=String(Math.floor(watchSeconds/3600)).padStart(2,"0");
+ const m=String(Math.floor(watchSeconds%3600/60)).padStart(2,"0");
+ const s=String(watchSeconds%60).padStart(2,"0");
+ $("watch").textContent=`${h}:${m}:${s}`;
+}
+window.startWatch=()=>{
+ if(watchInterval)return;
+ watchInterval=setInterval(()=>{watchSeconds++;displayWatch();},1000);
+};
+window.pauseWatch=()=>{clearInterval(watchInterval);watchInterval=null;};
+window.resetWatch=()=>{
+ pauseWatch();watchSeconds=0;lapNumber=0;
+ $("laps").textContent="";displayWatch();
+};
+window.lapWatch=()=>{
+ lapNumber++;
+ const line=document.createElement("div");
+ line.textContent=`Lap ${lapNumber}: ${$("watch").textContent}`;
+ $("laps").prepend(line);
+};
+
+// Round and rest timer
+let remaining=180,roundNo=1,totalRounds=3,phase="round",roundInterval=null;
+function displayRound(){
+ const m=String(Math.floor(remaining/60)).padStart(2,"0");
+ const s=String(remaining%60).padStart(2,"0");
+ $("roundClock").textContent=m+":"+s;
+}
+window.startRounds=()=>{
+ if(roundInterval)return;
+ if(phase==="ready"){
+  roundNo=1;
+  totalRounds=Math.max(1,Number($("roundCount").value)||3);
+  remaining=Math.max(1,Number($("roundMinutes").value)||3)*60;
+  phase="round";
+ }
+ $("roundStatus").textContent=`Round ${roundNo} of ${totalRounds}`;
+ roundInterval=setInterval(()=>{
+  remaining--;
+  displayRound();
+  if(remaining<=0){
+   clearInterval(roundInterval);roundInterval=null;
+   if(phase==="round"&&roundNo<totalRounds){
+    phase="rest";
+    remaining=Math.max(0,Number($("restSeconds").value)||0);
+    $("roundStatus").textContent="REST TIME";
+    if(remaining===0)nextRound();
+    else startRestInterval();
+   }else if(phase==="round"){
+    phase="finished";
+    $("roundStatus").textContent="TRAINING COMPLETE!";
+   }else if(phase==="rest")nextRound();
+  }
+ },1000);
+};
+function startRestInterval(){
+ roundInterval=setInterval(()=>{
+  remaining--;displayRound();
+  if(remaining<=0){
+   clearInterval(roundInterval);roundInterval=null;nextRound();
+  }
+ },1000);
+}
+function nextRound(){
+ roundNo++;
+ phase="round";
+ remaining=Math.max(1,Number($("roundMinutes").value)||3)*60;
+ $("roundStatus").textContent=`Round ${roundNo} of ${totalRounds} — READY`;
+ displayRound();
+}
+window.pauseRounds=()=>{clearInterval(roundInterval);roundInterval=null;};
+window.resetRounds=()=>{
+ window.pauseRounds();
+ phase="ready";roundNo=1;
+ remaining=Math.max(1,Number($("roundMinutes").value)||3)*60;
+ $("roundStatus").textContent="Ready to train";
+ displayRound();
+};
+$("roundMinutes").addEventListener("change",()=>{
+ if(phase==="ready")window.resetRounds();
+});
+displayWatch();displayRound();
+</script>
+</body>
+</html>
